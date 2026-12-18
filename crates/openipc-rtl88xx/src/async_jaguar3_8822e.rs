@@ -1024,9 +1024,7 @@ impl Jaguar3EuCal<'_> {
             self.iqk.lok_fail[path] = true;
             for channel in 0..2 {
                 self.iqk.lok_idac[channel][path] = 0x84220;
-                for kind in 0..2 {
-                    self.iqk.iqk_fail_report[channel][path][kind] = true;
-                }
+                self.iqk.iqk_fail_report[channel][path][..2].fill(true);
             }
         }
     }
@@ -1261,9 +1259,8 @@ impl Jaguar3EuCal<'_> {
         self.bb_set(0x1bd4, 0x001f_0000, 0x12).await?;
         self.bb_set(0x1b9c, 0x0f00, 3).await?;
         let value = self.bb_read(0x1bfc).await?;
-        for index in 0..8 {
-            self.txgapk.offset[index][path] =
-                sign_extend_4bit(((value >> (index * 4)) & 0x0f) as u8);
+        for (index, offset) in self.txgapk.offset[..8].iter_mut().enumerate() {
+            offset[path] = sign_extend_4bit(((value >> (index * 4)) & 0x0f) as u8);
         }
         self.bb_set(0x1b9c, 0x0f00, 4).await?;
         let value = self.bb_get(0x1bfc, 0xff).await?;

@@ -639,10 +639,11 @@ mod tests {
 
     fn internet_checksum_sum(bytes: &[u8]) -> u16 {
         let mut sum = 0u32;
-        for chunk in bytes.chunks_exact(2) {
-            sum += u32::from(u16::from_be_bytes([chunk[0], chunk[1]]));
+        let (pairs, rest) = bytes.as_chunks::<2>();
+        for &pair in pairs {
+            sum += u32::from(u16::from_be_bytes(pair));
         }
-        if let Some(last) = bytes.chunks_exact(2).remainder().first() {
+        if let Some(last) = rest.first() {
             sum += u32::from(*last) << 8;
         }
         while sum >> 16 != 0 {

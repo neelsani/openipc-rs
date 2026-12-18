@@ -10,7 +10,7 @@ pub(crate) fn show(app: &mut NebulusApp, ui: &mut egui::Ui) {
     ui.add_space(8.0);
     ui.label("Theme");
     ui.add_space(4.0);
-    for themes in GuiTheme::ALL.chunks_exact(2) {
+    for themes in GuiTheme::ALL.as_chunks::<2>().0 {
         ui.columns(2, |columns| {
             for (column, theme) in columns.iter_mut().zip(themes.iter().copied()) {
                 if theme_button(column, theme, app.settings.gui_theme).clicked() {

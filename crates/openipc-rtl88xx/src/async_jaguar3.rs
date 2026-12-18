@@ -1033,8 +1033,8 @@ impl RealtekDevice {
             ChipFamily::Rtl8822e => rtl_data::RTL8822E_CAL_INIT,
             _ => return Err(DriverError::UnsupportedFirmwarePath(chip.family)),
         };
-        for pair in table.chunks_exact(2) {
-            self.write_bb_8822c_async(pair[0], pair[1]).await?;
+        for &[addr, value] in table.as_chunks::<2>().0 {
+            self.write_bb_8822c_async(addr, value).await?;
         }
         Ok(())
     }
@@ -1552,14 +1552,16 @@ impl RealtekDevice {
             .await?;
         let band = u32::from(channel > 14);
         let anchor = rtl_data::RTL8822E_PHY_REG_PG
-            .chunks_exact(6)
+            .as_chunks::<6>()
+            .0
+            .iter()
             .find(|row| row[0] == band && row[1] == 0 && row[3] & 0xffff == 0x0c30)
             .map(|row| ((row[5] >> 24) & 0xff) as u8)
             .unwrap_or(0);
         if anchor == 0 {
             return Ok(());
         }
-        for row in rtl_data::RTL8822E_PHY_REG_PG.chunks_exact(6) {
+        for row in rtl_data::RTL8822E_PHY_REG_PG.as_chunks::<6>().0 {
             if row[0] != band || row[1] != 0 {
                 continue;
             }

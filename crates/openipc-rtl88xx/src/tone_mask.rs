@@ -222,12 +222,9 @@ impl RealtekDevice {
             };
             shadow[index as usize >> 3] |= 1 << (index & 7);
         }
-        for (index, word) in shadow.chunks_exact(4).enumerate() {
-            self.write_u32_async(
-                0x0880 + index as u16 * 4,
-                u32::from_le_bytes(word.try_into().expect("four-byte chunk")),
-            )
-            .await?;
+        for (index, word) in shadow.as_chunks::<4>().0.iter().enumerate() {
+            self.write_u32_async(0x0880 + index as u16 * 4, u32::from_le_bytes(*word))
+                .await?;
         }
         self.set_bb_reg_async(0x0874, 1, u32::from(!tones.is_empty()))
             .await?;

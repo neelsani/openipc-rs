@@ -378,9 +378,7 @@ impl<'a> Jaguar3Cal<'a> {
                         self.iqk.iqk_fail_report[0][i][j] = true;
                         self.iqk.gs_retry_count[0][i][j] = 0;
                     }
-                    for j in 0..3 {
-                        self.iqk.retry_count[0][i][j] = 0;
-                    }
+                    self.iqk.retry_count[0][i][..3].fill(0);
                 }
                 self.iqk.iqk_channel[0] = self.iqk.rf_reg18;
             }

@@ -480,7 +480,7 @@ fn map_range(input: f64, input_min: f64, input_max: f64, output_min: f64, output
 
 fn ipv4_checksum(header: &[u8]) -> u16 {
     let mut sum = 0u32;
-    for chunk in header.chunks_exact(2) {
+    for chunk in header.as_chunks::<2>().0 {
         sum += u16::from_be_bytes([chunk[0], chunk[1]]) as u32;
     }
     while sum >> 16 != 0 {

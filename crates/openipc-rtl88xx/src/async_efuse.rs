@@ -833,10 +833,10 @@ fn tx_power_info_from_efuse_map(chip: ChipInfo, map: &[u8; EFUSE_MAP_LEN_JAGUAR]
         let v = map[off];
         off += 1;
         info.ofdm_5g_diff[path][3] = pg_lsb_diff(v);
-        for tx in 0..4 {
+        for diff in &mut info.bw80_5g_diff[path] {
             let v = map[off];
             off += 1;
-            info.bw80_5g_diff[path][tx] = pg_msb_diff(v);
+            *diff = pg_msb_diff(v);
         }
     }
 
@@ -901,15 +901,15 @@ fn tx_power_index_base_with_policy(
         let ch_idx = channel.checked_sub(1)? as usize;
         let power = if is_cck_rate(rate) {
             let mut power = i16::from(info.index24g_cck_base[path][ch_idx]);
-            for idx in 0..=ntx_idx {
-                power += i16::from(info.cck_24g_diff[path][idx]);
+            for &diff in &info.cck_24g_diff[path][..=ntx_idx] {
+                power += i16::from(diff);
             }
             power
         } else {
             let mut power = i16::from(info.index24g_bw40_base[path][ch_idx]);
             if is_ofdm_rate(rate) {
-                for idx in 0..=ntx_idx {
-                    power += i16::from(info.ofdm_24g_diff[path][idx]);
+                for &diff in &info.ofdm_24g_diff[path][..=ntx_idx] {
+                    power += i16::from(diff);
                 }
             } else {
                 let diff = if bandwidth_idx == 0 {
@@ -935,8 +935,8 @@ fn tx_power_index_base_with_policy(
         }
         let mut power = i16::from(info.index5g_bw40_base[path][ch_idx]);
         if is_ofdm_rate(rate) {
-            for idx in 0..=ntx_idx {
-                power += i16::from(info.ofdm_5g_diff[path][idx]);
+            for &diff in &info.ofdm_5g_diff[path][..=ntx_idx] {
+                power += i16::from(diff);
             }
         } else {
             let diff = match bandwidth_idx {

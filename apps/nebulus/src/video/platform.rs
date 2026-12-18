@@ -110,8 +110,13 @@ fn bgra_to_rgba(width: usize, height: usize, plane: &Plane<'_>) -> Result<Vec<u8
     for row in 0..height {
         let source = &plane.data[row * plane.stride..row * plane.stride + row_bytes];
         let destination = &mut rgba[row * row_bytes..(row + 1) * row_bytes];
-        for (bgra, rgba) in source.chunks_exact(4).zip(destination.chunks_exact_mut(4)) {
-            rgba.copy_from_slice(&[bgra[2], bgra[1], bgra[0], bgra[3]]);
+        for (&[b, g, r, a], rgba) in source
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(destination.as_chunks_mut::<4>().0)
+        {
+            *rgba = [r, g, b, a];
         }
     }
     Ok(rgba)
@@ -220,7 +225,9 @@ mod tests {
         .unwrap();
         assert_eq!(rgba.len(), 16);
         assert!(rgba
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .all(|pixel| { pixel[0] == pixel[1] && pixel[1] == pixel[2] && pixel[3] == 255 }));
     }
 
